@@ -104,52 +104,21 @@ class XML2Dict(object):
         )
         pass
 
-    def _parse_node(self, node):
-        node_tree = ObjectDict()
-        # Save attrs and text, hope there will not be a child with same name
-        if node.text and node.text.strip():
-            # Only assign a value if both the value and its `.strip`ped version work.
-            # (a falsey .strip() will exclude values like "\n      ")
-            node_tree.value = node.text
-        for key, val in node.attrib.items():
-            # if val.strip():
-            key, val = self._namespace_split(key, ObjectDict({"value": val}))
-            node_tree[key] = val
-        # Save children
-        for child in node:
-            tag, tree = self._namespace_split(child.tag, self._parse_node(child))
-            if tag not in node_tree:  # the first time, so store it in dict
-                node_tree[tag] = tree
-                continue
-            old = node_tree[tag]
-            if not isinstance(old, list):
-                node_tree.pop(tag)
-                node_tree[tag] = [old]  # multi times, so change old dict to a list
-            node_tree[tag].append(tree)  # add the new one
-
-        return node_tree
 
     def _namespace_split(self, tag, value):
         """Split the tag '{http://cs.sfsu.edu/csc867/myscheduler}patients'
         ns = http://cs.sfsu.edu/csc867/myscheduler
         name = patients
         """
-        result = re.compile(r"\{(.*)\}(.*)").search(tag)
-        if result:
-            value.namespace, tag = result.groups()
-
-        return (tag, value)
+        pass
 
     def parse(self, filename):
         """Parse XML file to a dict."""
-        file_ = open(filename, "r")
-        return self.fromstring(file_.read())
+        pass
 
     def fromstring(self, str_):
         """Convert XML-formatted string to an DotDict."""
-        text = ET.fromstring(str_)
-        root_tag, root_tree = self._namespace_split(text.tag, self._parse_node(text))
-        return ObjectDict({root_tag: root_tree})
+        pass
 
 
 ### DEPRECATED - REMOVE IN 1.1 ###
@@ -190,14 +159,12 @@ class DictWrapper(object):
     @property
     def parsed(self):
         """Returns parsed XML contents as a tree of `DotDict`s."""
-        if self._result_key:
-            return self._response_dict.get(self._result_key, self._response_dict)
-        return self._response_dict
+        pass
 
     @property
     def original(self):
         """Returns original XML content."""
-        return self._original
+        pass
 
 
 ### DEPRECATED - REMOVE IN 1.1 ###
@@ -228,7 +195,7 @@ class DataWrapper(object):
         Used to provide an identical interface as `DictWrapper`, even if
         content could not be parsed as XML.
         """
-        return self.original
+        pass
 
     @property
     def unzipped(self):
@@ -236,10 +203,4 @@ class DataWrapper(object):
 
         Otherwise, returns None.
         """
-        if self.headers["content-type"] == "application/zip":
-            with ZipFile(BytesIO(self.original)) as unzipped_fileobj:
-                # unzipped the zip file contents
-                unzipped_fileobj.extractall()
-                # return original zip file object to the user
-                return unzipped_fileobj
-        return None  # 'The response is not a zipped file.'
+        pass

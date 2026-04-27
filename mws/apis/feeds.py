@@ -29,29 +29,7 @@ def clean_feed_option_val(val):
 
     Any character not matching the above set is stripped.
     """
-    if val is None:
-        return None
-
-    if val is True or val is False:
-        # Stringify and lowercase the boolean
-        val = str(val).lower()
-    elif isinstance(val, (datetime.datetime, datetime.date)):
-        # Convert that date to ISO-8601 format string.
-        # We explicitly set microseconds to 0, however, because the ``.`` character
-        # (used to denote microseconds, if present) is NOT permitted in final output.
-        val = val.replace(microsecond=0).isoformat()
-        # NOTE granted, users are likely not going to send datetime objects through
-        # this method. But it's best to be safe!
-
-    # Convert val from any other type into string before further processing.
-    val = str(val)
-
-    # Only the following characters are permitted in Amazon output
-    # (Note the intentional space character added at the end for clarity!)
-    permitted = string.ascii_letters + string.digits + ",\\/-_;:#" + " "
-
-    # Join permitted characters and return the result.
-    return "".join(c for c in val if c in permitted)
+    pass
 
 
 def feed_options_str(feed_options):
@@ -71,16 +49,7 @@ def feed_options_str(feed_options):
     <https://m.media-amazon.com/images/G/03/B2B/invoice-uploader-developer-documentation.pdf>`_
     (section 6.4), for details.
     """
-    if not feed_options:
-        return None
-    if not isinstance(feed_options, dict):
-        raise ValueError("`feed_options` should be a dict or None")
-    output = []
-    for key, val in feed_options.items():
-        clean_val = clean_feed_option_val(val)
-        if clean_val is not None:
-            output.append(f"metadata:{key}={clean_val}")
-    return ";".join(output)
+    pass
 
 
 class Feeds(MWS):
@@ -145,34 +114,7 @@ class Feeds(MWS):
         **Use only in exceptional cases.**
         Usage is throttled to allow only one purge and replace within a 24-hour period.
         """
-        if isinstance(feed_options, dict):
-            # Convert dict of options to str value
-            feed_options = feed_options_str(feed_options)
-        if purge is not None:
-            purge = coerce_to_bool(purge)
-        data = {
-            "FeedType": feed_type,
-            "FeedOptions": feed_options,
-            "PurgeAndReplace": purge,
-        }
-        # for feed type _POST_EASYSHIP_DOCUMENTS_
-        # check https://docs.developer.amazonservices.com/en_IN/easy_ship/EasyShip_HowToGetEasyShipDocs.html
-        if amazon_order_id:
-            data.update({"AmazonOrderId": amazon_order_id})
-            # by default all document PDFs are included
-            # allowed values: ShippingLabel, Invoice, Warranty
-            if document_type:
-                data.update({"DocumentType": document_type})
-        data.update(enumerate_param("MarketplaceIdList.Id.", marketplace_ids))
-
-        # Add headers to this request.
-        extra_headers = {"Content-MD5": calc_md5(feed), "Content-Type": content_type}
-        return self.make_request(
-            "SubmitFeed",
-            data,
-            body=feed,
-            extra_headers=extra_headers,
-        )
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -203,17 +145,7 @@ class Feeds(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/feeds/Feeds_GetFeedSubmissionList.html
         """
-        data = {
-            "MaxCount": max_count,
-            "SubmittedFromDate": from_date,
-            "SubmittedToDate": to_date,
-        }
-        data.update(enumerate_param("FeedSubmissionIdList.Id", feed_ids))
-        data.update(enumerate_param("FeedTypeList.Type.", feed_types))
-        data.update(
-            enumerate_param("FeedProcessingStatusList.Status.", processing_statuses)
-        )
-        return self.make_request("GetFeedSubmissionList", data)
+        pass
 
     def get_feed_submission_list_by_next_token(self, token):
         """Alias for `get_feed_submission_list(next_token=token)`.
@@ -221,7 +153,7 @@ class Feeds(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/feeds/Feeds_GetFeedSubmissionListByNextToken.html
         """
-        return self.get_feed_submission_list(next_token=token)
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -240,15 +172,7 @@ class Feeds(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/feeds/Feeds_GetFeedSubmissionCount.html
         """
-        data = {
-            "SubmittedFromDate": from_date,
-            "SubmittedToDate": to_date,
-        }
-        data.update(enumerate_param("FeedTypeList.Type.", feed_types))
-        data.update(
-            enumerate_param("FeedProcessingStatusList.Status.", processing_statuses)
-        )
-        return self.make_request("GetFeedSubmissionCount", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -267,13 +191,7 @@ class Feeds(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/feeds/Feeds_CancelFeedSubmissions.html
         """
-        data = {
-            "SubmittedFromDate": from_date,
-            "SubmittedToDate": to_date,
-        }
-        data.update(enumerate_param("FeedSubmissionIdList.Id.", feed_ids))
-        data.update(enumerate_param("FeedTypeList.Type.", feed_types))
-        return self.make_request("CancelFeedSubmissions", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -286,8 +204,7 @@ class Feeds(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/feeds/Feeds_GetFeedSubmissionResult.html
         """
-        data = {"FeedSubmissionId": feed_id}
-        return self.make_request("GetFeedSubmissionResult", data, result_key="Message")
+        pass
 
 
 class FeedProcessingStatus(str, Enum):

@@ -46,55 +46,7 @@ class MerchantFulfillment(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/merch_fulfill/MerchFulfill_GetEligibleShippingServices.html
         """
-
-        if ship_from_address is None:
-            ship_from_address = {}
-        if package_dimensions is None:
-            package_dimensions = {}
-        if weight is None:
-            weight = {}
-        if items is None:
-            items = []
-        if shipping_service_options is None:
-            shipping_service_options = {}
-        if label_customization is None:
-            label_customization = {}
-        if include_complex_options is not None:
-            include_complex_options = coerce_to_bool(include_complex_options)
-
-        data = {
-            "ShipmentRequestDetails.AmazonOrderId": amazon_order_id,
-            "ShipmentRequestDetails.SellerOrderId": seller_order_id,
-            "ShipmentRequestDetails.MustArriveByDate": must_arrive_by_date,
-            "ShipmentRequestDetails.ShipDate": ship_date,
-            "ShippingOfferingFilter.IncludeComplexShippingOptions": include_complex_options,
-        }
-        data.update(
-            enumerate_keyed_param("ShipmentRequestDetails.ItemList.Item", items)
-        )
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.ShipFromAddress", ship_from_address
-            )
-        )
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.PackageDimensions", package_dimensions
-            )
-        )
-        data.update(dict_keyed_param("ShipmentRequestDetails.Weight", weight))
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.ShippingServiceOptions",
-                shipping_service_options,
-            )
-        )
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.LabelCustomization", label_customization
-            )
-        )
-        return self.make_request("GetEligibleShippingServices", data)
+        pass
 
     def get_additional_seller_inputs(
         self, order_id, shipping_service_id, ship_from_address
@@ -113,16 +65,7 @@ class MerchantFulfillment(MWS):
           https://docs.developer.amazonservices.com/en_US/merch_fulfill/MerchFulfill_Datatypes.html#Address
           (passing a non-dict value will result in a ValueError exception)
         """
-        # TODO replace `ship_from_address` dict with a more useful dataclass.
-        if not isinstance(ship_from_address, dict):
-            raise ValueError("`ship_from_address` must be a dict object.")
-
-        data = {
-            "OrderId": order_id,
-            "ShippingServiceId": shipping_service_id,
-        }
-        data.update(dict_keyed_param("ShipFromAddress", ship_from_address))
-        return self.make_request("GetAdditionalSellerInputs", data)
+        pass
 
     def create_shipment(
         self,
@@ -161,55 +104,7 @@ class MerchantFulfillment(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/merch_fulfill/MerchFulfill_CreateShipment.html
         """
-
-        if items is None:
-            items = []
-        if ship_from_address is None:
-            ship_from_address = {}
-        if package_dimensions is None:
-            package_dimensions = {}
-        if weight is None:
-            weight = {}
-        if shipping_service_options is None:
-            shipping_service_options = {}
-        if label_customization is None:
-            label_customization = {}
-
-        data = {
-            "ShipmentRequestDetails.AmazonOrderId": amazon_order_id,
-            "ShipmentRequestDetails.SellerOrderId": seller_order_id,
-            "ShipmentRequestDetails.MustArriveByDate": must_arrive_by_date,
-            "ShipmentRequestDetails.ShipDate": ship_date,
-            "ShippingServiceId": shipping_service_id,
-            "ShippingServiceOfferId": shipping_service_offer_id,
-            "HazmatType": hazmat_type,
-        }
-        data.update(
-            enumerate_keyed_param("ShipmentRequestDetails.ItemList.Item", items)
-        )
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.ShipFromAddress", ship_from_address
-            )
-        )
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.PackageDimensions", package_dimensions
-            )
-        )
-        data.update(dict_keyed_param("ShipmentRequestDetails.Weight", weight))
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.ShippingServiceOptions",
-                shipping_service_options,
-            )
-        )
-        data.update(
-            dict_keyed_param(
-                "ShipmentRequestDetails.LabelCustomization", label_customization
-            )
-        )
-        return self.make_request("CreateShipment", data)
+        pass
 
     def get_shipment(self, shipment_id=None):
         """Returns an existing shipment for a given identifier.
@@ -217,7 +112,7 @@ class MerchantFulfillment(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/merch_fulfill/MerchFulfill_GetShipment.html
         """
-        return self.make_request("GetShipment", {"ShipmentId": shipment_id})
+        pass
 
     def cancel_shipment(self, shipment_id=None):
         """Cancels an existing shipment.
@@ -225,4 +120,4 @@ class MerchantFulfillment(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/merch_fulfill/MerchFulfill_CancelShipment.html
         """
-        return self.make_request("CancelShipment", {"ShipmentId": shipment_id})
+        pass

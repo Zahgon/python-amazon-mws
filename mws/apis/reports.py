@@ -27,22 +27,7 @@ def report_options_str(report_options: dict) -> str:
     `ReportType_Enumeration docs <https://docs.developer.amazonservices.com/en_US/reports/Reports_ReportType.html>`_
     for details.
     """
-    if not report_options:
-        return None
-    if not isinstance(report_options, dict):
-        raise ValueError("`report_options` must be a dict.")
-    output = []
-    for key, val in report_options.items():
-        out_val = val
-        if out_val is True or out_val is False:
-            # Value is explicitly `True` or `False`.
-            # The `is` identity check is necessary, otherwise `1 == True` and `0 == False`
-            # (both of which are accurate, because True and False can evaluate to ints 1 and 0).
-            # `True` and `False` must be output as a lowercase `"true"` and `"false"`, respectively.
-            out_val = str(out_val).lower()
-        output.append(f"{key}={out_val}")
-    # Join results with ";" separator
-    return ";".join(output)
+    pass
 
 
 class Reports(MWS):
@@ -79,16 +64,7 @@ class Reports(MWS):
         `MWS Docs: RequestReport
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_RequestReport.html>`_
         """
-        marketplace_ids = marketplace_ids or []
-        report_options = report_options or {}
-        data = {
-            "ReportType": report_type,
-            "StartDate": start_date,
-            "EndDate": end_date,
-            "ReportOptions": report_options_str(report_options),
-        }
-        data.update(enumerate_param("MarketplaceIdList.Id.", marketplace_ids))
-        return self.make_request("RequestReport", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -119,24 +95,7 @@ class Reports(MWS):
         `MWS Docs: GetReportRequestList
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportRequestList.html>`_
         """
-        request_ids = request_ids or []
-        report_types = report_types or []
-        processing_statuses = processing_statuses or []
-        data = {
-            "MaxCount": max_count,
-            "RequestedFromDate": from_date,
-            "RequestedToDate": to_date,
-        }
-        data.update(
-            enumerate_params(
-                {
-                    "ReportRequestIdList.Id.": request_ids,
-                    "ReportTypeList.Type.": report_types,
-                    "ReportProcessingStatusList.Status.": processing_statuses,
-                }
-            )
-        )
-        return self.make_request("GetReportRequestList", data)
+        pass
 
     def get_report_request_list_by_next_token(self, token: str):
         """Alias for ``get_report_request_list(next_token=token)``.
@@ -144,7 +103,7 @@ class Reports(MWS):
         `MWS Docs: GetReportRequestListByNextToken
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportRequestListByNextToken.html>`_
         """
-        return self.get_report_request_list(next_token=token)
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -166,21 +125,7 @@ class Reports(MWS):
         `MWS Docs: GetReportRequestCount
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportRequestCount.html>`_
         """
-        report_types = report_types or []
-        processing_statuses = processing_statuses or []
-        data = {
-            "RequestedFromDate": from_date,
-            "RequestedToDate": to_date,
-        }
-        data.update(
-            enumerate_params(
-                {
-                    "ReportTypeList.Type.": report_types,
-                    "ReportProcessingStatusList.Status.": processing_statuses,
-                }
-            )
-        )
-        return self.make_request("GetReportRequestCount", data)
+        pass
 
     def cancel_report_requests(
         self,
@@ -195,23 +140,7 @@ class Reports(MWS):
         `MWS Docs: CancelReportRequests
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_CancelReportRequests.html>`_
         """
-        request_ids = request_ids or []
-        report_types = report_types or []
-        processing_statuses = processing_statuses or []
-        data = {
-            "RequestedFromDate": from_date,
-            "RequestedToDate": to_date,
-        }
-        data.update(
-            enumerate_params(
-                {
-                    "ReportRequestIdList.Id.": request_ids,
-                    "ReportTypeList.Type.": report_types,
-                    "ReportProcessingStatusList.Status.": processing_statuses,
-                }
-            )
-        )
-        return self.make_request("CancelReportRequests", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -241,25 +170,7 @@ class Reports(MWS):
         `MWS Docs: GetReportList
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportList.html>`_
         """
-        request_ids = request_ids or []
-        report_types = report_types or []
-        if acknowledged is not None:
-            acknowledged = coerce_to_bool(acknowledged)
-        data = {
-            "Acknowledged": acknowledged,
-            "AvailableFromDate": from_date,
-            "AvailableToDate": to_date,
-            "MaxCount": max_count,
-        }
-        data.update(
-            enumerate_params(
-                {
-                    "ReportRequestIdList.Id.": request_ids,
-                    "ReportTypeList.Type.": report_types,
-                }
-            )
-        )
-        return self.make_request("GetReportList", data)
+        pass
 
     def get_report_list_by_next_token(self, token: str):
         """Alias for ``get_report_list(next_token=token)``.
@@ -267,7 +178,7 @@ class Reports(MWS):
         `MWS Docs: GetReportListByNextToken
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportListByNextToken.html>`_
         """
-        return self.get_report_list(next_token=token)
+        pass
 
     @kwargs_renamed_for_v11([("fromdate", "from_date"), ("todate", "to_date")])
     def get_report_count(
@@ -283,16 +194,7 @@ class Reports(MWS):
         `MWS Docs: GetReportCount
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportCount.html>`_
         """
-        report_types = report_types or []
-        if acknowledged is not None:
-            acknowledged = coerce_to_bool(acknowledged)
-        data = {
-            "Acknowledged": acknowledged,
-            "AvailableFromDate": from_date,
-            "AvailableToDate": to_date,
-        }
-        data.update(enumerate_param("ReportTypeList.Type.", report_types))
-        return self.make_request("GetReportCount", data)
+        pass
 
     def get_report(self, report_id: str):
         """Returns the contents of a report and the Content-MD5 header for the returned report body.
@@ -300,7 +202,7 @@ class Reports(MWS):
         `MWS Docs: GetReport
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReport.html>`_
         """
-        return self.make_request("GetReport", {"ReportId": report_id})
+        pass
 
     def manage_report_schedule(
         self,
@@ -313,12 +215,7 @@ class Reports(MWS):
         `MWS Docs: ManageReportSchedule
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_ManageReportSchedule.html>`_
         """
-        data = {
-            "ReportType": report_type,
-            "Schedule": schedule,
-            "ScheduleDate": schedule_date,
-        }
-        return self.make_request("ManageReportSchedule", data)
+        pass
 
     @kwargs_renamed_for_v11([("types", "report_types")])
     @next_token_action("GetReportScheduleList")
@@ -336,9 +233,7 @@ class Reports(MWS):
         `MWS Docs: GetReportScheduleList
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportScheduleList.html>`_
         """
-        report_types = report_types or []
-        data = enumerate_param("ReportTypeList.Type.", report_types)
-        return self.make_request("GetReportScheduleList", data)
+        pass
 
     def get_report_schedule_list_by_next_token(self, token: str):
         """Alias for ``get_report_schedule_list(next_token=token)``.
@@ -346,7 +241,7 @@ class Reports(MWS):
         `MWS Docs: GetReportScheduleListByNextToken
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportScheduleListByNextToken.html>`_
         """
-        return self.get_report_schedule_list(next_token=token)
+        pass
 
     @kwargs_renamed_for_v11([("types", "report_types")])
     def get_report_schedule_count(
@@ -358,9 +253,7 @@ class Reports(MWS):
         `MWS Docs: GetReportScheduleCount
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_GetReportScheduleCount.html>`_
         """
-        report_types = report_types or []
-        data = enumerate_param("ReportTypeList.Type.", report_types)
-        return self.make_request("GetReportScheduleCount", data)
+        pass
 
     def update_report_acknowledgements(
         self,
@@ -372,9 +265,4 @@ class Reports(MWS):
         `MWS Docs: UpdateReportAcknowledgements
         <https://docs.developer.amazonservices.com/en_US/reports/Reports_UpdateReportAcknowledgements.html>`_
         """
-        report_ids = report_ids or []
-        if acknowledged is not None:
-            acknowledged = coerce_to_bool(acknowledged)
-        data = {"Acknowledged": acknowledged}
-        data.update(enumerate_param("ReportIdList.Id.", report_ids))
-        return self.make_request("UpdateReportAcknowledgements", data)
+        pass

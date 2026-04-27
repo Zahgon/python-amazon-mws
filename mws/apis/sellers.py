@@ -28,7 +28,7 @@ class Sellers(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/sellers/Sellers_ListMarketplaceParticipations.html
         """
-        return self.make_request("ListMarketplaceParticipations")
+        pass
 
     def list_marketplace_participations_by_next_token(self, token):
         """Alias for `list_marketplace_participations(next_token=token)`
@@ -36,4 +36,4 @@ class Sellers(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/sellers/Sellers_ListMarketplaceParticipationsByNextToken.html
         """
-        return self.list_marketplace_participations(next_token=token)
+        pass

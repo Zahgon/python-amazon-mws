@@ -35,8 +35,7 @@ class MWSDataType(ABC):
         """Flattens all parameters and values of this model into a single key-value
         dictionary, suitable for use in a request to MWS.
         """
-        params_dict = self.params_dict()
-        return flat_param_dict(params_dict, prefix=prefix)
+        pass
 
     @property
     def operations_permitted_lower(self) -> List[str]:
@@ -44,7 +43,7 @@ class MWSDataType(ABC):
 
         :meta private:
         """
-        return [x.lower() for x in self.operations_permitted]
+        pass
 
     def raise_for_operation_mismatch(self, operation: str = None):
         """Check that ``operation`` matches one of the Actions permitted for this model.
@@ -63,15 +62,7 @@ class MWSDataType(ABC):
 
         :meta private:
         """
-        if not self.operations_permitted or operation is None:
-            # Silent pass; undefined list of ops or no op given
-            return
-        if operation.lower() not in self.operations_permitted_lower:
-            op_list_str = ", ".join(self.operations_permitted)
-            raise MWSError(
-                ("Model %s not permitted for operation %s (allowed in operations: %s)")
-                % (self.__class__.__name__, operation, op_list_str)
-            )
+        pass
 
     @staticmethod
     def flat_param_dict(value: Union[str, Mapping, Iterable], prefix: str = "") -> dict:
@@ -79,4 +70,4 @@ class MWSDataType(ABC):
 
         :meta private:
         """
-        return flat_param_dict(value, prefix=prefix)
+        pass

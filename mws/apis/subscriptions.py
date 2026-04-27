@@ -22,14 +22,6 @@ class Subscriptions(MWS):
     # This might cut down on some time setting up all the values for the destination for each call,
     # particularly if someone needs to make several calls at once for the same destination.
 
-    def _parse_attributes(self, attributes):
-        if not attributes or not isinstance(attributes, dict):
-            # Return empty dict so it can easily pass to `data.update()`
-            return {}
-        attribute_list = []
-        for key, val in attributes.items():
-            attribute_list.append({"Key": key, "Value": val})
-        return attribute_list
 
     def register_destination(
         self, marketplace_id, attributes=None, delivery_channel="SQS"
@@ -42,19 +34,7 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        if attributes is None:
-            raise ValueError("attributes cannot be None")
-
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Destination.DeliveryChannel": delivery_channel,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Destination.AttributeList.member", self._parse_attributes(attributes)
-            )
-        )
-        return self.make_request("RegisterDestination", data)
+        pass
 
     def deregister_destination(
         self, marketplace_id, attributes=None, delivery_channel="SQS"
@@ -67,19 +47,7 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        if attributes is None:
-            raise ValueError("attributes cannot be None")
-
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Destination.DeliveryChannel": delivery_channel,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Destination.AttributeList.member", self._parse_attributes(attributes)
-            )
-        )
-        return self.make_request("DeregisterDestination", data)
+        pass
 
     def list_registered_destinations(self, marketplace_id):
         """Lists all current destinations that you have registered.
@@ -87,10 +55,7 @@ class Subscriptions(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/subscriptions/Subscriptions_ListRegisteredDestinations.html
         """
-        return self.make_request(
-            "ListRegisteredDestinations",
-            {"MarketplaceId": marketplace_id},
-        )
+        pass
 
     def send_test_notification_to_destination(
         self, marketplace_id, attributes, delivery_channel="SQS"
@@ -103,16 +68,7 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Destination.DeliveryChannel": delivery_channel,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Destination.AttributeList.member", self._parse_attributes(attributes)
-            )
-        )
-        return self.make_request("SendTestNotificationToDestination", data)
+        pass
 
     def create_subscription(
         self,
@@ -130,21 +86,7 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        if is_enabled is not None:
-            is_enabled = coerce_to_bool(is_enabled)
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Subscription.Destination.DeliveryChannel": delivery_channel,
-            "Subscription.IsEnabled": is_enabled,
-            "Subscription.NotificationType": notification_type,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Subscription.Destination.AttributeList.member",
-                self._parse_attributes(attributes),
-            )
-        )
-        return self.make_request("CreateSubscription", data)
+        pass
 
     def get_subscription(
         self,
@@ -161,17 +103,7 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Destination.DeliveryChannel": delivery_channel,
-            "NotificationType": notification_type,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Destination.AttributeList.member", self._parse_attributes(attributes)
-            )
-        )
-        return self.make_request("GetSubscription", data)
+        pass
 
     def delete_subscription(
         self,
@@ -188,17 +120,7 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Destination.DeliveryChannel": delivery_channel,
-            "NotificationType": notification_type,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Destination.AttributeList.member", self._parse_attributes(attributes)
-            )
-        )
-        return self.make_request("DeleteSubscription", data)
+        pass
 
     def list_subscriptions(self, marketplace_id):
         """Returns a list of all your current subscriptions.
@@ -206,7 +128,7 @@ class Subscriptions(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/subscriptions/Subscriptions_ListSubscriptions.html
         """
-        return self.make_request("ListSubscriptions", {"MarketplaceId": marketplace_id})
+        pass
 
     def update_subscription(
         self,
@@ -224,18 +146,4 @@ class Subscriptions(MWS):
         delivery_channel: Currently only supports SQS
         attributes: example {"sqsQueueUrl": "https://sqs.eu-west-2.amazonaws.com/378051892504/Amazon_MWS_Notify"}
         """
-        if is_enabled is not None:
-            is_enabled = coerce_to_bool(is_enabled)
-        data = {
-            "MarketplaceId": marketplace_id,
-            "Subscription.Destination.DeliveryChannel": delivery_channel,
-            "Subscription.IsEnabled": is_enabled,
-            "Subscription.NotificationType": notification_type,
-        }
-        data.update(
-            enumerate_keyed_param(
-                "Subscription.Destination.AttributeList.member",
-                self._parse_attributes(attributes),
-            )
-        )
-        return self.make_request("UpdateSubscription", data)
+        pass

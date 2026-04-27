@@ -12,15 +12,5 @@ def next_token_action(action_name):
     all other args and kwargs are ignored and not required.
     """
 
-    def _decorator(request_func):
-        @wraps(request_func)
-        def _wrapped_func(self, *args, **kwargs):
-            next_token = kwargs.pop("next_token", None)
-            if next_token is not None:
-                # Token captured: run the "next" action.
-                return self.action_by_next_token(action_name, next_token)
-            return request_func(self, *args, **kwargs)
-
-        return _wrapped_func
 
     return _decorator

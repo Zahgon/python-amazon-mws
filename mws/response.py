@@ -22,22 +22,22 @@ class ResponseWrapperBase:
     @property
     def text(self):
         """Shortcut to ``.original.text``, which is unicode."""
-        return self.original.text
+        pass
 
     @property
     def content(self):
         """Shortcut to ``.original.content``, which is bytes."""
-        return self.original.content
+        pass
 
     @property
     def status_code(self):
         """Shortcut to ``.original.status_code``."""
-        return self.original.status_code
+        pass
 
     @property
     def headers(self):
         """Shortcut to ``.original.headers``."""
-        return self.original.headers
+        pass
 
     @property
     def encoding(self):
@@ -45,26 +45,23 @@ class ResponseWrapperBase:
         Can also be used as a setter, changing the encoding of the response.
         This then changes how content is decoded when using :py:meth:`.text <.text>`.
         """
-        return self.original.encoding
+        pass
 
-    @encoding.setter
-    def encoding(self, val):
-        self.original.encoding = val
 
     @property
     def reason(self):
         """Shortcut to ``.original.reason``."""
-        return self.original.reason
+        pass
 
     @property
     def cookies(self):
         """Shortcut to ``.original.cookies``."""
-        return self.original.cookies
+        pass
 
     @property
     def elapsed(self):
         """Shortcut to ``.original.elapsed``."""
-        return self.original.elapsed
+        pass
 
     @property
     def request(self):
@@ -144,24 +141,8 @@ class MWSResponse(ResponseWrapperBase):
         :param bool force_cdata: Passed to ``xml_to_dict.parse()`` when
          parsing XML content. Defaults to ``False``. Ignored for non-XML responses.
         """
-        try:
-            # Attempt to convert text content to an
-            self._dict = mws_xml_to_dict(
-                self.content, encoding=self.encoding, force_cdata=force_cdata
-            )
-        except ExpatError:
-            # Probably not XML content: just ignore it.
-            pass
-        else:
-            # No exception? Cool
-            self._build_dotdicts()
+        pass
 
-    def _build_dotdicts(self):
-        self._dotdict = DotDict(self._dict)
-
-        # Extract ResponseMetadata as a separate DotDict, if provided
-        if "ResponseMetadata" in self._dict:
-            self._metadata = DotDict(self._dict["ResponseMetadata"])
 
     @property
     def parsed(self):
@@ -172,13 +153,7 @@ class MWSResponse(ResponseWrapperBase):
 
         For all other types of responses, returns :py:meth:`.text <.text>` instead.
         """
-        if self._dotdict is not None:
-            if self._result_key is None:
-                # Use the full DotDict without going to a root key first
-                return self._dotdict
-            return self._dotdict.get(self._result_key, None)
-        # If no parsed content exists, return the raw text, instead.
-        return self.text
+        pass
 
     @property
     def metadata(self):
@@ -187,13 +162,11 @@ class MWSResponse(ResponseWrapperBase):
         Typically the only key of note here is ``.metadata.RequestId``,
         which can also be accessed with :py:meth:`.request_id <.request_id>`.
         """
-        return self._metadata
+        pass
 
     @property
     def request_id(self):
         """Returns the value of a ``RequestId`` from :py:meth:`.metadata <.metadata>`,
         if present, otherwise ``None``.
         """
-        if self.metadata is not None:
-            return self.metadata.get("RequestId")
-        return None
+        pass

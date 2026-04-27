@@ -42,51 +42,7 @@ def parse_legacy_item(
     Expects "CreateInboundShipmentPlan", "CreateInboundShipment", or
     "UpdateInboundShipment".
     """
-    if operation == "CreateInboundShipmentPlan":
-        # `key_config` composed of list of tuples, each tuple compose of:
-        # (input_key, output_key, is_required, default_value)
-        key_config = [
-            ("sku", "SellerSKU", True, None),
-            ("quantity", "Quantity", True, None),
-            ("quantity_in_case", "QuantityInCase", False, None),
-            ("asin", "ASIN", False, None),
-            ("condition", "Condition", False, None),
-        ]
-        # The expected MWS key for quantity is different for this operation.
-        # This ensures we use the right key later on.
-        quantity_key = "Quantity"
-    else:
-        key_config = [
-            ("sku", "SellerSKU", True, None),
-            ("quantity", "QuantityShipped", True, None),
-            ("quantity_in_case", "QuantityInCase", False, None),
-        ]
-        quantity_key = "QuantityShipped"
-
-    if not isinstance(item, Mapping):
-        raise TypeError("`item` argument must be a dict.")
-    if not all(k in item for k in [c[0] for c in key_config if c[2]]):
-        # Required keys of an item line missing
-        required = ", ".join([c[0] for c in key_config if c[2]])
-        optional = ", ".join([c[0] for c in key_config if not c[2]])
-        raise ValueError(
-            f"`item` dict missing required keys: {required}."
-            f"\n- Optional keys: {optional}."
-        )
-
-    item_dict = {
-        "SellerSKU": item.get("sku"),
-        quantity_key: item.get("quantity"),
-        "QuantityInCase": item.get("quantity_in_case"),
-    }
-    item_dict.update(
-        {
-            c[1]: item.get(c[0], c[3])
-            for c in key_config
-            if c[0] not in ["sku", "quantity", "quantity_in_case"]
-        }
-    )
-    return item_dict
+    pass
 
 
 def parse_shipment_items(
@@ -114,19 +70,7 @@ def parse_shipment_items(
       the model's ``raise_for_operation_mismatch`` method (passes silently when
       permitted or raises ValueError).
     """
-    if not items:
-        raise ValueError("One or more `item` arguments required.")
-
-    item_params = []
-    for item in items:
-        if isinstance(
-            item, (models.InboundShipmentPlanRequestItem, models.InboundShipmentItem)
-        ):
-            item.raise_for_operation_mismatch(operation)
-            item_params.append(item.to_params())
-        else:
-            item_params.append(parse_legacy_item(item, operation))
-    return item_params
+    pass
 
 
 class InboundShipments(MWS):
@@ -168,9 +112,6 @@ class InboundShipments(MWS):
     ExtraItemData = models.ExtraItemData
 
     # Utility functions attached from models
-    @staticmethod
-    def shipment_items_from_plan(*args, **kwargs):
-        return models.shipment_items_from_plan(*args, **kwargs)
 
     def __init__(self, *args, **kwargs):
         """Allow the addition of a ``from_address`` kwarg, storing the address
@@ -182,11 +123,6 @@ class InboundShipments(MWS):
             self.from_address = addr
         super(InboundShipments, self).__init__(*args, **kwargs)
 
-    @property
-    def from_address(self):
-        if self._from_address is None:
-            return None
-        return self._from_address
 
     @from_address.setter
     def from_address(self, value: Union[models.Address, dict]):
@@ -195,23 +131,13 @@ class InboundShipments(MWS):
         Accepts instances of ``Address`` model natively, while dict values
         are passed to ``Address.from_legacy_dict()`` for further processing.
         """
-        if value is None:
-            self._from_address = None
-            return
-        if isinstance(value, models.Address):
-            # Shortcut by using the Address model's to_dict method.
-            self._from_address = value
-            return
-        if not isinstance(value, Mapping):
-            raise TypeError("value must be an instance of Address model or a dict")
-
-        self._from_address = models.Address.from_legacy_dict(value)
+        pass
 
     def set_ship_from_address(self, address: Union[models.Address, dict]):
         """DEPRECATED, remove later.
         Now an alias to assigning ``from_address`` property directly.
         """
-        self.from_address = address
+        pass
 
     def from_address_params(
         self, from_address: models.Address = None, prefix: str = ""
@@ -224,14 +150,7 @@ class InboundShipments(MWS):
         Providing a from_address as an argument will override any address stored
         on this API instance.
         """
-        if from_address and not isinstance(from_address, models.Address):
-            raise TypeError(
-                "from_address must be an instance of Address datatype model."
-            )
-        from_address = from_address or self.from_address
-        if not from_address:
-            raise ValueError("from_address must be set before calling this operation.")
-        return from_address.to_params(prefix=prefix)
+        pass
 
     ### REQUEST METHODS ###
     def get_inbound_guidance_for_sku(
@@ -248,12 +167,7 @@ class InboundShipments(MWS):
         `MWS docs: GetInboundGuidanceForSKU
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetInboundGuidanceForSKU.html>`_
         """
-        skus = iterable_param(skus)
-        data = {
-            "MarketplaceId": marketplace_id,
-        }
-        data.update(enumerate_param("SellerSKUList.Id", skus))
-        return self.make_request("GetInboundGuidanceForSKU", data)
+        pass
 
     def get_inbound_guidance_for_asin(
         self,
@@ -269,12 +183,7 @@ class InboundShipments(MWS):
         `MWS docs: GetInboundGuidanceForASIN
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetInboundGuidanceForASIN.html>`_
         """
-        asins = iterable_param(asins)
-        data = {
-            "MarketplaceId": marketplace_id,
-        }
-        data.update(enumerate_param("ASINList.Id", asins))
-        return self.make_request("GetInboundGuidanceForASIN", data)
+        pass
 
     def create_inbound_shipment_plan(
         self,
@@ -302,29 +211,7 @@ class InboundShipments(MWS):
         `MWS docs: CreateInboundShipmentPlan
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_CreateInboundShipmentPlan.html>`_
         """
-        if not items:
-            raise ValueError("One or more `item` dict arguments required.")
-        data = {
-            "ShipToCountryCode": country_code,
-            "ShipToCountrySubdivisionCode": subdivision_code,
-            "LabelPrepPreference": label_preference,
-        }
-        data.update(
-            self.from_address_params(
-                from_address=from_address,
-                prefix="ShipFromAddress",
-            )
-        )
-        data.update(
-            enumerate_keyed_param(
-                param="InboundShipmentPlanRequestItems.member",
-                values=parse_shipment_items(
-                    items=items,
-                    operation="CreateInboundShipmentPlan",
-                ),
-            )
-        )
-        return self.make_request("CreateInboundShipmentPlan", data)
+        pass
 
     def create_inbound_shipment(
         self,
@@ -356,34 +243,7 @@ class InboundShipments(MWS):
         `MWS docs: CreateInboundShipment
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_CreateInboundShipment.html>`_
         """
-        if not items:
-            raise ValueError("One or more `item` dict arguments required.")
-
-        data = {
-            "ShipmentId": shipment_id,
-            "InboundShipmentHeader.ShipmentName": shipment_name,
-            "InboundShipmentHeader.DestinationFulfillmentCenterId": destination,
-            "InboundShipmentHeader.LabelPrepPreference": label_preference,
-            "InboundShipmentHeader.AreCasesRequired": case_required,
-            "InboundShipmentHeader.ShipmentStatus": shipment_status,
-            "InboundShipmentHeader.IntendedBoxContentsSource": box_contents_source,
-        }
-        data.update(
-            self.from_address_params(
-                from_address=from_address,
-                prefix="InboundShipmentHeader.ShipFromAddress",
-            )
-        )
-        data.update(
-            enumerate_keyed_param(
-                param="InboundShipmentItems.member",
-                values=parse_shipment_items(
-                    items=items,
-                    operation="CreateInboundShipment",
-                ),
-            )
-        )
-        return self.make_request("CreateInboundShipment", data)
+        pass
 
     def update_inbound_shipment(
         self,
@@ -415,33 +275,7 @@ class InboundShipments(MWS):
         `MWS docs: UpdateInboundShipment
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_UpdateInboundShipment.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-            "InboundShipmentHeader.ShipmentName": shipment_name,
-            "InboundShipmentHeader.DestinationFulfillmentCenterId": destination,
-            "InboundShipmentHeader.LabelPrepPreference": label_preference,
-            "InboundShipmentHeader.AreCasesRequired": case_required,
-            "InboundShipmentHeader.ShipmentStatus": shipment_status,
-            "InboundShipmentHeader.IntendedBoxContentsSource": box_contents_source,
-        }
-        data.update(
-            self.from_address_params(
-                from_address=from_address,
-                prefix="InboundShipmentHeader.ShipFromAddress",
-            )
-        )
-        if items:
-            # Update with an items paramater only if they exist.
-            data.update(
-                enumerate_keyed_param(
-                    param="InboundShipmentItems.member",
-                    values=parse_shipment_items(
-                        items=items,
-                        operation="UpdateInboundShipment",
-                    ),
-                )
-            )
-        return self.make_request("UpdateInboundShipment", data)
+        pass
 
     def get_preorder_info(self, shipment_id: str):
         """Returns pre-order information, including dates, that a seller needs
@@ -451,10 +285,7 @@ class InboundShipments(MWS):
         `MWS docs: GetPreorderInfo
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetPreorderInfo.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-        }
-        return self.make_request("GetPreorderInfo", data)
+        pass
 
     def confirm_preorder(
         self,
@@ -466,11 +297,7 @@ class InboundShipments(MWS):
         `MWS docs: ConfirmPreorder
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_ConfirmPreorder.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-            "NeedByDate": need_by_date,
-        }
-        return self.make_request("ConfirmPreorder", data)
+        pass
 
     def get_prep_instructions_for_sku(
         self,
@@ -483,13 +310,7 @@ class InboundShipments(MWS):
         `MWS docs: GetPrepInstructionsForSKU
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetPrepInstructionsForSKU.html>`_
         """
-        # 'skus' should be a unique list, or there may be an error returned.
-        skus = unique_list_order_preserved(iterable_param(skus))
-        data = {
-            "ShipToCountryCode": country_code,
-        }
-        data.update(enumerate_param("SellerSKUList.ID.", skus))
-        return self.make_request("GetPrepInstructionsForSKU", data)
+        pass
 
     def get_prep_instructions_for_asin(
         self,
@@ -501,13 +322,7 @@ class InboundShipments(MWS):
         `MWS docs: GetPrepInstructionsForASIN
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetPrepInstructionsForASIN.html>`_
         """
-        # 'asins' should be a unique list, or there may be an error returned.
-        asins = unique_list_order_preserved(iterable_param(asins))
-        data = {
-            "ShipToCountryCode": country_code,
-        }
-        data.update(enumerate_param("ASINList.ID.", asins))
-        return self.make_request("GetPrepInstructionsForASIN", data)
+        pass
 
     # # TODO this method is incomplete: it should be able to account for all TransportDetailInput types
     # def put_transport_content(self, shipment_id, is_partnered, shipment_type, carrier_name, tracking_id):
@@ -537,10 +352,7 @@ class InboundShipments(MWS):
         `MWS docs: EstimateTransportRequest
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_EstimateTransportRequest.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-        }
-        return self.make_request("EstimateTransportRequest", data)
+        pass
 
     def get_transport_content(self, shipment_id: str):
         """Returns current transportation information about an inbound shipment.
@@ -548,10 +360,7 @@ class InboundShipments(MWS):
         `MWS docs: GetTransportContent
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetTransportContent.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-        }
-        return self.make_request("GetTransportContent", data)
+        pass
 
     def confirm_transport_request(self, shipment_id: str):
         """Confirms that you accept the Amazon-partnered shipping estimate and
@@ -560,7 +369,7 @@ class InboundShipments(MWS):
         `MWS docs: ConfirmTransportRequest
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_ConfirmTransportRequest.html>`_
         """
-        return self.make_request("ConfirmTransportRequest", {"ShipmentId": shipment_id})
+        pass
 
     def void_transport_request(self, shipment_id: str):
         """Voids a previously-confirmed request to ship your inbound shipment
@@ -569,10 +378,7 @@ class InboundShipments(MWS):
         `MWS docs: VoidTransportRequest
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_VoidTransportRequest.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-        }
-        return self.make_request("VoidTransportRequest", data)
+        pass
 
     @kwargs_renamed_for_v11([("num_packages", "num_labels")])
     def get_package_labels(
@@ -586,12 +392,7 @@ class InboundShipments(MWS):
         `MWS docs: GetPackageLabels
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetPackageLabels.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-            "PageType": page_type,
-            "NumberOfPackages": num_labels,
-        }
-        return self.make_request("GetPackageLabels", data)
+        pass
 
     def get_unique_package_labels(
         self,
@@ -620,13 +421,7 @@ class InboundShipments(MWS):
         `MWS docs: GetUniquePackageLabels
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetUniquePackageLabels.html>`_
         """
-        package_ids = iterable_param(package_ids)
-        data = {
-            "ShipmentId": shipment_id,
-            "PageType": page_type,
-        }
-        data.update(enumerate_param("PackageLabelsToPrint.member.", package_ids))
-        return self.make_request("GetUniquePackageLabels", data)
+        pass
 
     def get_pallet_labels(
         self,
@@ -650,12 +445,7 @@ class InboundShipments(MWS):
         `MWS docs: GetPalletLabels
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetPalletLabels.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-            "PageType": page_type,
-            "NumberOfPallets": num_labels,
-        }
-        return self.make_request("GetPalletLabels", data)
+        pass
 
     def get_bill_of_lading(self, shipment_id: str):
         """Returns PDF document data for printing a bill of lading for an
@@ -664,10 +454,7 @@ class InboundShipments(MWS):
         `MWS docs: GetBillOfLading
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_GetBillOfLading.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-        }
-        return self.make_request("GetBillOfLading", data)
+        pass
 
     @next_token_action("ListInboundShipments")
     def list_inbound_shipments(
@@ -685,23 +472,7 @@ class InboundShipments(MWS):
         `MWS docs: ListInboundShipments
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_ListInboundShipments.html>`_
         """
-        data = {
-            "LastUpdatedAfter": last_updated_after,
-            "LastUpdatedBefore": last_updated_before,
-        }
-        data.update(
-            enumerate_param(
-                param="ShipmentStatusList.member.",
-                values=shipment_statuses,
-            )
-        )
-        data.update(
-            enumerate_param(
-                param="ShipmentIdList.member.",
-                values=shipment_ids,
-            )
-        )
-        return self.make_request("ListInboundShipments", data)
+        pass
 
     def list_inbound_shipments_by_next_token(self, token: str):
         """Alias for ``list_inbound_shipments(next_token=token)``
@@ -709,7 +480,7 @@ class InboundShipments(MWS):
         `MWS docs: ListInboundShipmentsByNextToken
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_ListInboundShipmentsByNextToken.html>`_
         """
-        return self.list_inbound_shipments(next_token=token)
+        pass
 
     @next_token_action("ListInboundShipmentItems")
     def list_inbound_shipment_items(
@@ -726,12 +497,7 @@ class InboundShipments(MWS):
         `MWS docs: ListInboundShipmentItems
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_ListInboundShipmentItems.html>`_
         """
-        data = {
-            "ShipmentId": shipment_id,
-            "LastUpdatedAfter": last_updated_after,
-            "LastUpdatedBefore": last_updated_before,
-        }
-        return self.make_request("ListInboundShipmentItems", data)
+        pass
 
     def list_inbound_shipment_items_by_next_token(self, token: str):
         """Alias for ``list_inbound_shipment_items(next_token=token)``
@@ -739,4 +505,4 @@ class InboundShipments(MWS):
         `MWS docs: ListInboundShipmentItemsByNextToken
         <https://docs.developer.amazonservices.com/en_US/fba_inbound/FBAInbound_ListInboundShipmentItemsByNextToken.html>`_
         """
-        return self.list_inbound_shipment_items(next_token=token)
+        pass

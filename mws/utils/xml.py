@@ -17,13 +17,7 @@ If it doesn't work, :shrug:, we'll have to wing it.
 
 def remove_xml_namespaces(data):
     """Return namespaces found in the XML `data`, in either str or bytes format."""
-    pattern = r'xmlns(:ns2)?="[^"]+"|(ns2:)|(xml:)'
-    replacement = ""
-    if not isinstance(data, str):
-        # Encode the pattern and substitute to use them on bytes data.
-        pattern = pattern.encode()
-        replacement = replacement.encode()
-    return re.sub(pattern, replacement, data)
+    pass
 
 
 def mws_xml_to_dict(data, encoding=MWS_ENCODING, force_cdata=False, **kwargs):
@@ -32,20 +26,7 @@ def mws_xml_to_dict(data, encoding=MWS_ENCODING, force_cdata=False, **kwargs):
     with some useful defaults:
         force_cdata
     """
-    # Extracted namespaces
-    data = remove_xml_namespaces(data)
-    # Run the parser
-    xmldict = xmltodict.parse(
-        data,
-        encoding=encoding,
-        process_namespaces=False,
-        dict_constructor=dict,
-        # namespaces=namespaces,
-        force_cdata=force_cdata,
-    )
-    # Return the results of the first key (?), otherwise the original
-    finaldict = xmldict.get(list(xmldict.keys())[0], xmldict)
-    return finaldict
+    pass
 
 
 def mws_xml_to_dotdict(data, encoding=MWS_ENCODING, result_key=None, force_cdata=False):
@@ -53,8 +34,4 @@ def mws_xml_to_dotdict(data, encoding=MWS_ENCODING, result_key=None, force_cdata
     first using `mws_xml_to_dict` for our default args to `xmltodict.parse`
     and then sending the res
     """
-    xmldict = mws_xml_to_dict(data, encoding=encoding, force_cdata=force_cdata)
-    result = DotDict(xmldict)
-    if result_key:
-        result = result.get(result_key, result)
-    return result
+    pass

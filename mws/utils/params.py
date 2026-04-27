@@ -22,27 +22,14 @@ def enumerate_param(param: str, values: Union[list, set, tuple]) -> dict:
             MarketplaceIdList.Id.3: 4343
         }
     """
-    if not isinstance(values, (list, set, tuple)):
-        # Coerces a single value to a list before continuing.
-        values = [values]
-    if not any(values):
-        # if not values -> returns ValueError
-        return {}
-    param = dot_appended_param(param)
-    # Return final output: dict comprehension of the enumerated param and values.
-    return {f"{param}{idx}": val for idx, val in enumerate(values, start=1)}
+    pass
 
 
 def enumerate_params(params: Mapping = None) -> dict:
     """For each param and values, runs enumerate_param,
     returning a flat dict of all results
     """
-    if not params or not isinstance(params, Mapping):
-        return {}
-    params_output = {}
-    for param, values in params.items():
-        params_output.update(enumerate_param(param, values))
-    return params_output
+    pass
 
 
 def enumerate_keyed_param(param: str, values: List[Mapping]) -> dict:
@@ -68,29 +55,7 @@ def enumerate_keyed_param(param: str, values: List[Mapping]) -> dict:
             ...
         }
     """
-    if not isinstance(values, (list, set, tuple)):
-        # If it's a single value, convert it to a list first
-        values = [values]
-    if not any(values):
-        # Shortcut for empty values
-        return {}
-
-    param = dot_appended_param(param)
-    for val in values:
-        # Every value in the list must be a dict.
-        if not isinstance(val, dict):
-            # Value is not a dict: can't work on it here.
-            raise ValueError(
-                (
-                    "Non-dict value detected. "
-                    "`values` must be a list, tuple, or set; containing only dicts."
-                )
-            )
-    params = {}
-    for idx, val_dict in enumerate(values, start=1):
-        # Build the final output.
-        params.update({f"{param}{idx}.{k}": v for k, v in val_dict.items()})
-    return params
+    pass
 
 
 def dict_keyed_param(param: str, dict_from: Mapping) -> dict:
@@ -109,12 +74,7 @@ def dict_keyed_param(param: str, dict_from: Mapping) -> dict:
             ...
         }
     """
-    params = {}
-
-    param = dot_appended_param(param)
-    for k, v in dict_from.items():
-        params.update({f"{param}{k}": v})
-    return params
+    pass
 
 
 def flat_param_dict(value: Union[str, Mapping, List], prefix: str = "") -> dict:
@@ -131,40 +91,7 @@ def flat_param_dict(value: Union[str, Mapping, List], prefix: str = "") -> dict:
     If ``prefix`` is set, all keys in the resulting output will begin with
     ``prefix + '.'``.
     """
-    prefix = "" if not prefix else str(prefix)
-    # Prefix is now either an empty string or a valid prefix string ending in '.'
-    # NOTE should ensure that a `None` value is changed to empty string, as well.
-
-    if isinstance(value, str) or not isinstance(value, (Mapping, Iterable)):
-        # Value is not one of the types we want to expand.
-        if prefix:
-            # Can return a single dict of the prefix and value as a base case
-            prefix = dot_appended_param(prefix, reverse=True)
-            return {prefix: value}
-        raise ValueError(
-            (
-                "Non-dict, non-iterable value requires a prefix "
-                "(would return a mapping of `prefix: value`)"
-            )
-        )
-
-    # Past here, the value is something that must be expanded.
-    # We'll build that output with recursive calls to `flat_param_dict`.
-
-    if prefix:
-        prefix = dot_appended_param(prefix)
-
-    output = {}
-    if isinstance(value, Mapping):
-        for key, val in value.items():
-            new_key = f"{prefix}{key}"
-            output.update(flat_param_dict(val, prefix=new_key))
-    else:
-        # value must be an Iterable
-        for idx, val in enumerate(value, start=1):
-            new_key = f"{prefix}{idx}"
-            output.update(flat_param_dict(val, prefix=new_key))
-    return output
+    pass
 
 
 def dot_appended_param(param_key: str, reverse: bool = False):
@@ -173,14 +100,7 @@ def dot_appended_param(param_key: str, reverse: bool = False):
     Set ``reverse`` to ``True`` (default ``False``) to reverse this behavior,
     ensuring that ``param_key`` *does not* end with ``'.'``.
     """
-    if not param_key.endswith("."):
-        # Ensure this enumerated param ends in '.'
-        param_key += "."
-    if reverse:
-        # Since param_key is guaranteed to end with '.' by this point,
-        # if `reverse` flag was set, now we just get rid of it.
-        param_key = param_key[:-1]
-    return param_key
+    pass
 
 
 BOOL_FALSE_STRINGS = ("no", "n", "none", "off", "false", "0")
@@ -201,9 +121,7 @@ def coerce_to_bool(val: Any) -> bool:
 
     Otherwise, ``val`` is simply cast using built-in ``bool()`` function.
     """
-    if isinstance(val, str) and val.lower() in BOOL_FALSE_STRINGS:
-        return False
-    return bool(val)
+    pass
 
 
 def remove_empty_param_keys(params: Mapping) -> dict:
@@ -270,8 +188,4 @@ def iterable_param(val) -> Iterable:
     Used for methods that require some iterable value that should be enumerated
     (without exploding string values into enumerated lists of their characters).
     """
-    # Special case: strings are iterables, too, but shouldn't be treated the same.
-    # TODO make the type check at the end more generic?
-    if isinstance(val, str) or not isinstance(val, Iterable):
-        return [val]
-    return val
+    pass

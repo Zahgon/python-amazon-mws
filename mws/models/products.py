@@ -57,11 +57,6 @@ class MoneyType(MWSDataType):
         self.amount = amount
         self.currency_code = currency_code
 
-    def params_dict(self) -> dict:
-        return {
-            "Amount": self.amount,
-            "CurrencyCode": self.currency_code,
-        }
 
 
 class Points(MWSDataType):
@@ -78,10 +73,6 @@ class Points(MWSDataType):
             raise ValueError("monetary_value must be a MoneyType model instance.")
         self.monetary_value = monetary_value
 
-    def params_dict(self) -> dict:
-        data = {"PointsNumber": self.points_number}
-        data.update(self.monetary_value.to_params(prefix="PointsMonetaryValue"))
-        return data
 
 
 class PriceToEstimateFees(MWSDataType):
@@ -108,13 +99,6 @@ class PriceToEstimateFees(MWSDataType):
                 raise ValueError("points must be a Points model instance.")
         self.points = points
 
-    def params_dict(self) -> dict:
-        data = {}
-        data.update(self.listing_price.to_params(prefix="ListingPrice"))
-        data.update(self.shipping.to_params(prefix="Shipping"))
-        if self.points is not None:
-            data.update(self.points.to_params(prefix="Points"))
-        return data
 
 
 class FeesEstimateRequest(MWSDataType):
@@ -144,13 +128,3 @@ class FeesEstimateRequest(MWSDataType):
             )
         self.price_to_estimate_fees = price_to_estimate_fees
 
-    def params_dict(self) -> dict:
-        data = {
-            "MarketplaceId": self.marketplace_id,
-            "IdType": self.id_type,
-            "IdValue": self.id_value,
-            "Identifier": self.identifier,
-            "IsAmazonFulfilled": self.is_amazon_fulfilled,
-        }
-        data.update(self.price_to_estimate_fees.to_params(prefix="PriceToEstimateFees"))
-        return data

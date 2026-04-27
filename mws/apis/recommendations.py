@@ -30,11 +30,7 @@ class Recommendations(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/recommendations/Recommendations_GetLastUpdatedTimeForRecommendations.html
         """
-        return self.make_request(
-            "GetLastUpdatedTimeForRecommendations",
-            {"MarketplaceId": marketplace_id},
-            method="POST",
-        )
+        pass
 
     @kwargs_renamed_for_v11(
         [
@@ -54,14 +50,7 @@ class Recommendations(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/recommendations/Recommendations_ListRecommendations.html
         """
-        return self.make_request(
-            "ListRecommendations",
-            {
-                "MarketplaceId": marketplace_id,
-                "RecommendationCategory": recommendation_category,
-            },
-            method="POST",
-        )
+        pass
 
     def list_recommendations_by_next_token(self, token):
         """Alias for `list_recommendations(next_token=token)` instead.
@@ -69,4 +58,4 @@ class Recommendations(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/recommendations/Recommendations_ListRecommendationsByNextToken.html
         """
-        return self.list_recommendations(next_token=token)
+        pass

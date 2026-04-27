@@ -55,26 +55,7 @@ class OutboundShipments(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/fba_outbound/FBAOutbound_CreateFulfillmentOrder.html
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "SellerFulfillmentOrderId": seller_fulfillment_order_id,
-            "FulfillmentAction": fulfillment_action,
-            "DisplayableOrderId": displayable_order_id,
-            "DisplayableOrderDateTime": displayable_order_datetime,
-            "DisplayableOrderComment": displayable_order_comment,
-            "ShippingSpeedCategory": shipping_speed_category,
-            "FulfillmentPolicy": fulfillment_policy,
-        }
-        data.update(enumerate_keyed_param("Items.member", items or []))
-        data.update(dict_keyed_param("DestinationAddress", destination_address or {}))
-        data.update(dict_keyed_param("CODSettings", cod_settings or {}))
-        data.update(dict_keyed_param("DeliveryWindow", delivery_window or {}))
-        data.update(
-            enumerate_param(
-                "NotificationEmailList.member", notification_email_list or []
-            )
-        )
-        return self.make_request("CreateFulfillmentOrder", data)
+        pass
 
     def update_fulfillment_order(self):
         """Updates and/or requests shipment for a fulfillment order with an order hold on it.
@@ -90,10 +71,7 @@ class OutboundShipments(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/fba_outbound/FBAOutbound_GetFulfillmentOrder.html
         """
-        return self.make_request(
-            "GetFulfillmentOrder",
-            {"SellerFulfillmentOrderId": seller_fulfillment_order_id},
-        )
+        pass
 
     @next_token_action("ListAllFulfillmentOrders")
     def list_all_fulfillment_orders(self, query_start_date_time=None, next_token=None):
@@ -104,9 +82,7 @@ class OutboundShipments(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/fba_outbound/FBAOutbound_ListAllFulfillmentOrders.html
         """
-        return self.make_request(
-            "ListAllFulfillmentOrders", {"QueryStartDateTime": query_start_date_time}
-        )
+        pass
 
     def list_all_fulfillment_orders_by_next_token(self, token):
         """Alias for `list_all_fulfillment_orders(next_token=token)`.
@@ -114,7 +90,7 @@ class OutboundShipments(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/fba_outbound/FBAOutbound_ListAllFulfillmentOrdersByNextToken.html
         """
-        return self.list_all_fulfillment_orders(next_token=token)
+        pass
 
     def get_package_tracking_details(self, package_number):
         """Returns delivery tracking information for a package
@@ -123,9 +99,7 @@ class OutboundShipments(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/fba_outbound/FBAOutbound_GetPackageTrackingDetails.html
         """
-        return self.make_request(
-            "GetPackageTrackingDetails", {"PackageNumber": package_number}
-        )
+        pass
 
     def cancel_fulfillment_order(self):
         """Requests that Amazon stop attempting to fulfill an existing fulfillment order.

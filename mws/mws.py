@@ -73,9 +73,6 @@ class Marketplaces(Enum):
         self.endpoint = endpoint
         self.marketplace_id = marketplace_id
 
-    @property
-    def value(self):
-        return self.marketplace_id
 
 
 def canonicalized_query_string(params):
@@ -328,9 +325,6 @@ class MWS(object):
         # Store the response object in the parsed_response for quick access
         return parsed_response
 
-    @property
-    def endpoint(self):
-        return f"{self.domain}{self.uri}"
 
     def get_proxies(self):
         """Return a dict of http and https proxies, as defined by `self.proxy`."""
@@ -360,7 +354,7 @@ class MWS(object):
         Docs (from Orders API example):
         https://docs.developer.amazonservices.com/en_US/orders-2013-09-01/MWS_GetServiceStatus.html
         """
-        return self.make_request("GetServiceStatus")
+        pass
 
     def action_by_next_token(self, action, next_token):
         """Run a '...ByNextToken' action for the given action.
@@ -404,16 +398,7 @@ class MWS(object):
 
     def enumerate_param(self, param, values):
         """DEPRECATED, alias for `utils.params.enumerate_param`."""
-        from mws.utils.deprecation import RemovedInPAM10Warning
-
-        warnings.warn(
-            (
-                "MWS.enumerate_param is deprecated. "
-                "Please use methods in 'mws.utils.params', instead."
-            ),
-            RemovedInPAM10Warning,
-        )
-        return enumerate_param(param, values)
+        pass
 
     def generic_request(
         self,
@@ -432,35 +417,4 @@ class MWS(object):
         or a nested dictionary, that is then passed to
         :py:func:`flat_param_dict() <mws.utils.params.flat_param_dict>`.
         """
-        # NOTE you may be asking why this method exists. Why not simply put the logic
-        # of `flat_param_dict` into `make_request`, and let every request method
-        # pass nested objects freely?
-        # Well, I tried that. Turns out giving up that kind of control has some
-        # unintended consequences.
-        # For instance, say you know that a given parameter for your request only takes
-        # one value, such as `ReportType=_SOME_REPORT_TYPE_`.
-        # If the user passes a list wrapping that string, `flat_param_dict` will
-        # happily enumerate that value: `ReportType.1=_SOME_REPORT_TYPE_`.
-        # For that particular request, we would know this to be an error: MWS will
-        # not accept that entry. Surfacing that error to the end user would be quite
-        # difficult, and trying to prevent it would introduce the hassle of verifying
-        # argument types in every request method.
-        # It is better to allow that list object to pass through the params to
-        # `make_request`, where it can raise an error in our code, rather than have
-        # the request get sent to MWS.
-        if not self.uri or self.uri == "/":
-            raise ValueError(
-                (
-                    "Cannot send generic request to URI '%s'. "
-                    "Please use one of the API classes "
-                    "(`mws.apis.Reports`, `mws.apis.Feeds`, etc.) "
-                    "to initiate this request."
-                )
-                % self.uri
-            )
-        if not isinstance(params, dict):
-            raise ValueError("`params` must be a dict.")
-        data = flat_param_dict(params)
-        return self.make_request(
-            action=action, params=data, method=method, timeout=timeout, **kwargs
-        )
+        pass

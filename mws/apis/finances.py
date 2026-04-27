@@ -31,14 +31,7 @@ class Finances(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/finances/Finances_ListFinancialEventGroups.html
         """
-        return self.make_request(
-            "ListFinancialEventGroups",
-            {
-                "FinancialEventGroupStartedAfter": created_after,
-                "FinancialEventGroupStartedBefore": created_before,
-                "MaxResultsPerPage": max_results,
-            },
-        )
+        pass
 
     def list_financial_event_groups_by_next_token(self, token):
         """Alias for `list_financial_event_groups(next_token=token)`.
@@ -46,7 +39,7 @@ class Finances(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/finances/Finances_ListFinancialEventGroupsByNextToken.html
         """
-        return self.list_financial_event_groups(next_token=token)
+        pass
 
     @next_token_action("ListFinancialEvents")
     def list_financial_events(
@@ -66,16 +59,7 @@ class Finances(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/finances/Finances_ListFinancialEvents.html
         """
-        return self.make_request(
-            "ListFinancialEvents",
-            {
-                "FinancialEventGroupId": financial_event_group_id,
-                "AmazonOrderId": amazon_order_id,
-                "PostedAfter": posted_after,
-                "PostedBefore": posted_before,
-                "MaxResultsPerPage": max_results,
-            },
-        )
+        pass
 
     def list_financial_events_by_next_token(self, token):
         """Alias for `list_financial_events(next_token=token)`
@@ -83,4 +67,4 @@ class Finances(MWS):
         Docs:
         https://docs.developer.amazonservices.com/en_US/finances/Finances_ListFinancialEventsByNextToken.html
         """
-        return self.list_financial_events(next_token=token)
+        pass

@@ -33,16 +33,7 @@ class OffAmazonPayments(MWS):
         :param currency: ISO 4217 currency code for the amount to authorize
         :returns: authorization details (https://amazonpaylegacyintegrationguide.s3.amazonaws.com/docs/amazon-pay-api/authorizationdetails.html)
         """
-        return self.make_request(
-            "Authorize",
-            {
-                "AmazonOrderReferenceId": order_ref,
-                "AuthorizationReferenceId": auth_id,
-                "TransactionTimeout": timeout,
-                "AuthorizationAmount.Amount": f"{order_total:.2f}",
-                "AuthorizationAmount.CurrencyCode": currency,
-            },
-        )
+        pass
 
     def get_authorization_status(self, auth_id):
         """Retrieves the details of an authorization.
@@ -53,9 +44,7 @@ class OffAmazonPayments(MWS):
                         ``AmazonAuthorizationId`` from the authorization details
         :returns: authorization details (as with :meth:`~.authorize`)
         """
-        return self.make_request(
-            "GetAuthorizationDetails", {"AmazonAuthorizationId": auth_id}
-        )
+        pass
 
     def capture(self, auth_id, amount, capture_id, notes="", currency="USD"):
         """Captures funds
@@ -71,16 +60,7 @@ class OffAmazonPayments(MWS):
                          amount to capture
         :return: capture details (https://amazonpaylegacyintegrationguide.s3.amazonaws.com/docs/amazon-pay-api/getcapturedetails.html)
         """
-        return self.make_request(
-            "Capture",
-            {
-                "AmazonAuthorizationId": auth_id,
-                "CaptureReferenceId": capture_id,
-                "SellerCaptureNote": notes,
-                "CaptureAmount.Amount": f"{amount:.2f}",
-                "CaptureAmount.CurrencyCode": currency,
-            },
-        )
+        pass
 
     def get_capture_details(self, capture_id):
         """Retrieves the details of a capture
@@ -90,7 +70,7 @@ class OffAmazonPayments(MWS):
         :param capture_id: the identifier for the capture
         :returns: capture details (see :meth:`~.capture`)
         """
-        return self.make_request("GetCaptureDetails", {"AmazonCaptureId": capture_id})
+        pass
 
     def close_authorization(self, auth_id, reason=None):
         """Close an authorization without capturing it.
@@ -101,10 +81,7 @@ class OffAmazonPayments(MWS):
         :param reason: reason for closing the authorization, will be shown to
                        customers, up to 255 characters
         """
-        params = {"AmazonAuthorizationId": auth_id}
-        if reason:
-            params["ClosureReason"] = reason
-        return self.make_request("CloseAuthorization", params)
+        pass
 
     def refund(self, capture_id, amount, refund_id, notes="", currency="USD"):
         """Refunds a captured payment
@@ -119,16 +96,7 @@ class OffAmazonPayments(MWS):
         :param currency: ISO 4217 currency code for the ``amount``
         :return: refund details (https://amazonpaylegacyintegrationguide.s3.amazonaws.com/docs/amazon-pay-api/refunddetails.html)
         """
-        return self.make_request(
-            "Refund",
-            {
-                "AmazonCaptureId": capture_id,
-                "RefundReferenceId": refund_id,
-                "SellerRefundNote": notes,
-                "RefundAmount.Amount": f"{amount:.2f}",
-                "RefundAmount.CurrencyCode": currency,
-            },
-        )
+        pass
 
     def get_refund_details(self, refund_id):
         """Call to query the status of a particular refund.
@@ -139,7 +107,7 @@ class OffAmazonPayments(MWS):
         :param refund_id: the refund's identifier
         :return: the refund details (see :meth:`~.refund`)
         """
-        return self.make_request("GetRefundDetails", {"AmazonRefundId": refund_id})
+        pass
 
     def get_billing_agreement_details(self, ref, access_token=None):
         """Retrieves the details and state of a billing a billing agreement.
@@ -150,10 +118,7 @@ class OffAmazonPayments(MWS):
         :param access_token: required to get the full shipping address before
                              the billing agreement is confirmed
         """
-        params = {"AmazonBillingAgreementId": ref}
-        if access_token:
-            params["AccessToken"] = access_token
-        return self.make_request("GetBillingAgreementDetails", params)
+        pass
 
     def get_order_reference_details(self, order_ref, access_token=None):
         """Retrieves the details of an order reference.
@@ -164,41 +129,8 @@ class OffAmazonPayments(MWS):
         :param access_token: required to retrieve the full shipping address
                              before confirmation
         """
-        data = {"AmazonOrderReferenceId": order_ref}
-        if access_token:
-            data["AccessToken"] = access_token
-        return self.make_request("GetOrderReferenceDetails", data)
+        pass
 
-    def set_order_reference_details(
-        self,
-        order_ref,
-        order_total,
-        store_name,
-        order_id=None,
-        note=None,
-        currency="USD",
-    ):
-        data = {
-            "AmazonOrderReferenceId": order_ref,
-            "OrderReferenceAttributes.OrderTotal.Amount": order_total,
-            "OrderReferenceAttributes.OrderTotal.CurrencyCode": currency,
-            "OrderReferenceAttributes.SellerOrderAttributes.SellerOrderId": order_id,
-            "OrderReferenceAttributes.SellerOrderAttributes.StoreName": store_name,
-            "OrderReferenceAttributes.SellerNote": note,
-        }
-        return self.make_request("SetOrderReferenceDetails", data)
 
-    def confirm_order_reference(self, order_ref):
-        return self.make_request(
-            "ConfirmOrderReference", {"AmazonOrderReferenceId": order_ref}
-        )
 
-    def cancel_order_reference(self, order_ref):
-        return self.make_request(
-            "CancelOrderReference", {"AmazonOrderReferenceId": order_ref}
-        )
 
-    def close_order_reference(self, order_ref):
-        return self.make_request(
-            "CloseOrderReference", {"AmazonOrderReferenceId": order_ref}
-        )

@@ -38,14 +38,7 @@ class Products(MWS):
         `MWS Docs: ListMatchingProducts
         <https://docs.developer.amazonservices.com/en_US/products/Products_ListMatchingProducts.html>`_
         """
-        return self.make_request(
-            "ListMatchingProducts",
-            {
-                "MarketplaceId": marketplace_id,
-                "Query": query,
-                "QueryContextId": context_id,
-            },
-        )
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_matching_product(
@@ -58,9 +51,7 @@ class Products(MWS):
         `MWS Docs: GetMatchingProduct
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetMatchingProduct.html>`_
         """
-        data = {"MarketplaceId": marketplace_id}
-        data.update(enumerate_param("ASINList.ASIN.", asins))
-        return self.make_request("GetMatchingProduct", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_matching_product_for_id(
@@ -75,12 +66,7 @@ class Products(MWS):
         `MWS Docs: GetMatchingProductForId
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetMatchingProductForId.html>`_
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "IdType": type_,
-        }
-        data.update(enumerate_param("IdList.Id.", ids))
-        return self.make_request("GetMatchingProductForId", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_competitive_pricing_for_sku(
@@ -93,9 +79,7 @@ class Products(MWS):
         `MWS Docs: GetCompetitivePricingForSKU
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetCompetitivePricingForSKU.html>`_
         """
-        data = {"MarketplaceId": marketplace_id}
-        data.update(enumerate_param("SellerSKUList.SellerSKU.", skus))
-        return self.make_request("GetCompetitivePricingForSKU", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_competitive_pricing_for_asin(
@@ -108,9 +92,7 @@ class Products(MWS):
         `MWS Docs: GetCompetitivePricingForASIN
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetCompetitivePricingForASIN.html>`_
         """
-        data = {"MarketplaceId": marketplace_id}
-        data.update(enumerate_param("ASINList.ASIN.", asins))
-        return self.make_request("GetCompetitivePricingForASIN", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [("marketplaceid", "marketplace_id"), ("excludeme", "exclude_me")]
@@ -128,15 +110,7 @@ class Products(MWS):
         `MWS Docs: GetLowestOfferListingsForSKU
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetLowestOfferListingsForSKU.html>`_
         """
-        if exclude_me is not None:
-            exclude_me = coerce_to_bool(exclude_me)
-        data = {
-            "MarketplaceId": marketplace_id,
-            "ItemCondition": condition,
-            "ExcludeMe": exclude_me,
-        }
-        data.update(enumerate_param("SellerSKUList.SellerSKU.", skus))
-        return self.make_request("GetLowestOfferListingsForSKU", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [("marketplaceid", "marketplace_id"), ("excludeme", "exclude_me")]
@@ -153,15 +127,7 @@ class Products(MWS):
         `MWS Docs: GetLowestOfferListingsForASIN
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetLowestOfferListingsForASIN.html>`_
         """
-        if exclude_me is not None:
-            exclude_me = coerce_to_bool(exclude_me)
-        data = {
-            "MarketplaceId": marketplace_id,
-            "ItemCondition": condition,
-            "ExcludeMe": exclude_me,
-        }
-        data.update(enumerate_param("ASINList.ASIN.", asins))
-        return self.make_request("GetLowestOfferListingsForASIN", data)
+        pass
 
     @kwargs_renamed_for_v11(
         [("marketplaceid", "marketplace_id"), ("excludeme", "exclude_me")]
@@ -178,17 +144,7 @@ class Products(MWS):
         `MWS Docs: GetLowestPricedOffersForSKU
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetLowestPricedOffersForSKU.html>`_
         """
-        if exclude_me is not None:
-            exclude_me = coerce_to_bool(exclude_me)
-        return self.make_request(
-            "GetLowestPricedOffersForSKU",
-            {
-                "MarketplaceId": marketplace_id,
-                "SellerSKU": sku,
-                "ItemCondition": condition,
-                "ExcludeMe": exclude_me,
-            },
-        )
+        pass
 
     @kwargs_renamed_for_v11(
         [("marketplaceid", "marketplace_id"), ("excludeme", "exclude_me")]
@@ -205,17 +161,7 @@ class Products(MWS):
         `MWS Docs: GetLowestPricedOffersForASIN
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetLowestPricedOffersForASIN.html>`_
         """
-        if exclude_me is not None:
-            exclude_me = coerce_to_bool(exclude_me)
-        return self.make_request(
-            "GetLowestPricedOffersForASIN",
-            {
-                "MarketplaceId": marketplace_id,
-                "ASIN": asin,
-                "ItemCondition": condition,
-                "ExcludeMe": exclude_me,
-            },
-        )
+        pass
 
     def get_my_fees_estimate(
         self,
@@ -227,13 +173,7 @@ class Products(MWS):
         `MWS Docs: GetMyFeesEstimate
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetMyFeesEstimate.html>`_
         """
-        estimates = [fees_estimate.to_params()] + [
-            fe.to_params() for fe in fees_estimates
-        ]
-        data = enumerate_keyed_param(
-            "FeesEstimateRequestList.FeesEstimateRequest.", estimates
-        )
-        return self.make_request("GetMyFeesEstimate", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_my_price_for_sku(
@@ -247,12 +187,7 @@ class Products(MWS):
         `MWS Docs: GetMyPriceForSKU
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetMyPriceForSKU.html>`_
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "ItemCondition": condition,
-        }
-        data.update(enumerate_param("SellerSKUList.SellerSKU.", skus))
-        return self.make_request("GetMyPriceForSKU", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_my_price_for_asin(
@@ -266,12 +201,7 @@ class Products(MWS):
         `MWS Docs: GetMyPriceForASIN
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetMyPriceForASIN.html>`_
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "ItemCondition": condition,
-        }
-        data.update(enumerate_param("ASINList.ASIN.", asins))
-        return self.make_request("GetMyPriceForASIN", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_product_categories_for_sku(
@@ -284,11 +214,7 @@ class Products(MWS):
         `MWS Docs: GetProductCategoriesForSKU
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetProductCategoriesForSKU.html>`_
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "SellerSKU": sku,
-        }
-        return self.make_request("GetProductCategoriesForSKU", data)
+        pass
 
     @kwargs_renamed_for_v11([("marketplaceid", "marketplace_id")])
     def get_product_categories_for_asin(
@@ -301,11 +227,7 @@ class Products(MWS):
         `MWS Docs: GetProductCategoriesForASIN
         <https://docs.developer.amazonservices.com/en_US/products/Products_GetProductCategoriesForASIN.html>`_
         """
-        data = {
-            "MarketplaceId": marketplace_id,
-            "ASIN": asin,
-        }
-        return self.make_request("GetProductCategoriesForASIN", data)
+        pass
 
 
 # Attach related models to the API class

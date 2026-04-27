@@ -47,45 +47,11 @@ class Address(MWSDataType):
         self.country_code = country_code
         self.postal_code = postal_code
 
-    def params_dict(self) -> dict:
-        return {
-            "Name": self.name,
-            "AddressLine1": self.address_line_1,
-            "AddressLine2": self.address_line_2,
-            "City": self.city,
-            "DistrictOrCounty": self.district_or_county,
-            "StateOrProvinceCode": self.state_or_province_code,
-            "CountryCode": self.country_code,
-            "PostalCode": self.postal_code,
-        }
 
     @classmethod
     def from_legacy_dict(cls, value: dict) -> "Address":
         """Create an Address from a legacy structured dict."""
-        legacy_keys = [
-            "name",
-            "address_1",
-            "address_2",
-            "city",
-            "district_or_county",
-            "state_or_province",
-            "postal_code",
-            "country",
-        ]
-        conversions = {
-            "address_1": "address_line_1",
-            "address_2": "address_line_2",
-            "state_or_province": "state_or_province_code",
-            "country": "country_code",
-        }
-        addr = {}
-        for key, val in value.items():
-            if key in legacy_keys:
-                # Convert a key to a new version if present,
-                # or use the old one
-                outkey = conversions.get(key, key)
-                addr[outkey] = val
-        return cls(**addr)
+        pass
 
 
 class PrepInstruction(Enum):
@@ -106,9 +72,6 @@ class PrepInstruction(Enum):
         self.code = code
         self.description = description
 
-    @property
-    def value(self):
-        return self.code
 
 
 class PrepDetails(MWSDataType):
@@ -137,11 +100,6 @@ class PrepDetails(MWSDataType):
         self.prep_instruction = prep_instruction
         self.prep_owner = prep_owner
 
-    def params_dict(self) -> dict:
-        return {
-            "PrepInstruction": self.prep_instruction,
-            "PrepOwner": self.prep_owner,
-        }
 
 
 class ItemCondition(str, Enum):
@@ -203,26 +161,6 @@ class BaseInboundShipmentItem(MWSDataType):
         self.quantity_in_case = quantity_in_case
         self.prep_details_list = prep_details_list
 
-    def _base_params_dict(self) -> dict:
-        if not self.quantity_param:
-            raise ValueError(
-                f"{self.__class__.__name__}.quantity_param must be defined."
-            )
-        data = {
-            "SellerSKU": self.sku,
-            self.quantity_param: self.quantity,
-            "QuantityInCase": self.quantity_in_case,
-        }
-        # Each PrepDetails instance will parameterize itself,
-        # but we need to enumerate it with "PrepDetailsList.member"
-        if self.prep_details_list:
-            parameterized_prep_details = [x.to_params() for x in self.prep_details_list]
-            data.update(
-                enumerate_keyed_param(
-                    "PrepDetailsList.member", parameterized_prep_details
-                )
-            )
-        return data
 
 
 class InboundShipmentPlanRequestItem(BaseInboundShipmentItem):
@@ -253,15 +191,6 @@ class InboundShipmentPlanRequestItem(BaseInboundShipmentItem):
         self.asin = asin
         self.condition = condition
 
-    def params_dict(self) -> dict:
-        data = self._base_params_dict()
-        data.update(
-            {
-                "ASIN": self.asin,
-                "Condition": self.condition,
-            }
-        )
-        return data
 
 
 class InboundShipmentItem(BaseInboundShipmentItem):
@@ -286,10 +215,6 @@ class InboundShipmentItem(BaseInboundShipmentItem):
         self.release_date = release_date
         self.fnsku = None
 
-    def params_dict(self) -> dict:
-        data = self._base_params_dict()
-        data.update({"ReleaseDate": self.release_date})
-        return data
 
     @classmethod
     def from_plan_item(
@@ -316,28 +241,7 @@ class InboundShipmentItem(BaseInboundShipmentItem):
         ``release_date`` is also not part of a shipment plan response, so this
         must be passed manually in order to add it to the item.
         """
-        # Parse prep details from the plan object, if any exist.
-        prep_details_list = []
-        if "PrepDetailsList" in item:
-            for prep_details in item.PrepDetailsList.PrepDetails:
-                prep_details_list.append(
-                    PrepDetails(
-                        prep_instruction=prep_details.PrepInstruction,
-                        prep_owner=prep_details.PrepOwner,
-                    )
-                )
-        # Construct the item model instance
-        instance = cls(
-            sku=item.SellerSKU,
-            quantity=item.Quantity,
-            quantity_in_case=quantity_in_case,
-            prep_details_list=prep_details_list,
-            release_date=release_date,
-        )
-        # Add an FNSKU manually to this instance, if present in the plan data.
-        instance.fnsku = item.get("FulfillmentNetworkSKU")
-
-        return instance
+        pass
 
 
 class ExtraItemData:
@@ -373,12 +277,6 @@ class ExtraItemData:
         self.quantity_in_case = quantity_in_case
         self.release_date = release_date
 
-    def to_dict(self) -> dict:
-        output = {
-            "quantity_in_case": self.quantity_in_case,
-            "release_date": self.release_date,
-        }
-        return {k: v for k, v in output.items() if v is not None}
 
 
 def shipment_items_from_plan(
@@ -403,34 +301,4 @@ def shipment_items_from_plan(
     ``release_date``. Only items matching a SellerSKU key in ``overrides`` will have
     data overridden this way.
     """
-    overrides = overrides or {}
-
-    if "member" in plan:
-        # User has likely passed node ``InboundShipmentPlans``, but we need the child
-        # node, ``member``. Move down to this node automatically.
-        plan = plan.member
-    if "Items" not in plan:
-        raise ValueError(
-            (
-                "'Items' node not found in plan. "
-                "Requires a parsed response from the CreateInboundShipmentPlan request "
-                "using the correct node in that response "
-                "(typically `resp.parsed.InboundShipmentPlans.member`) "
-            )
-        )
-    shipment_items = []
-    for item in plan.Items.member:
-        # Gather override data from our overrides, if present
-        override_data = overrides.get(item.SellerSKU, {})
-        if isinstance(override_data, ExtraItemData):
-            # Convert from the ExtraItemData dataclass to a dict representation
-            override_data = override_data.to_dict()
-
-        # Narrow down override data to just the proper keys
-        override_data = {
-            k: v
-            for k, v in override_data.items()
-            if k in ("quantity_in_case", "release_date")
-        }
-        shipment_items.append(InboundShipmentItem.from_plan_item(item, **override_data))
-    return shipment_items
+    pass
